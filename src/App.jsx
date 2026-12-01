@@ -1,5 +1,5 @@
-import React from "react";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import React, { useEffect } from "react";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { ThemeProvider } from "./context/ThemeContext";
 import Hero3D from "./components/Hero3D";
 import FeaturesBento from "./components/FeaturesBento";
@@ -16,10 +16,38 @@ import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import TermsOfService from "./pages/TermsOfService";
 
+// Automatically scrolls to the top on route change unless navigating to a #hash section
+function ScrollToTop() {
+  const { pathname, hash } = useLocation();
+
+  useEffect(() => {
+    if (hash) {
+      // Remove the '#' to get the element ID (e.g., "pricing")
+      const targetId = hash.replace("#", "");
+      
+      // Small delay ensures the Home page sections have finished mounting
+      const timer = setTimeout(() => {
+        const element = document.getElementById(targetId);
+        if (element) {
+          element.scrollIntoView({ behavior: "smooth" });
+        }
+      }, 100);
+
+      return () => clearTimeout(timer);
+    } else {
+      // Snap to top for normal page transitions (e.g., /workflow, /privacy-policy)
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+  }, [pathname, hash]);
+
+  return null;
+}
+
 export default function App() {
   return (
     <ThemeProvider>
       <BrowserRouter>
+        <ScrollToTop />
         <div className="min-h-screen bg-white text-slate-900 dark:bg-slate-950 dark:text-white transition-colors duration-300 font-sans selection:bg-indigo-500 selection:text-white flex flex-col">
           {/* Main Route Switcher */}
           <main className="flex-grow">
@@ -74,6 +102,7 @@ export default function App() {
                   </div>
                 }
               />
+
               {/* Terms of Service Page (Includes Navbar & Footer) */}
               <Route
                 path="/terms-of-service"
